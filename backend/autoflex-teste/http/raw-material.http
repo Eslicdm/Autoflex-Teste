@@ -1,0 +1,38 @@
+### List all raw materials
+GET http://localhost:8080/raw-materials
+
+### Create a raw material (Steel)
+POST http://localhost:8080/raw-materials
+Content-Type: application/json
+
+{
+  "code": "MAT001",
+  "name": "Steel",
+  "stockQuantity": 500.0
+}
+
+### Create a raw material (Plastic)
+POST http://localhost:8080/raw-materials
+Content-Type: application/json
+
+{
+  "code": "MAT002",
+  "name": "Plastic",
+  "stockQuantity": 1000.0
+}
+
+### Get raw material by ID
+GET http://localhost:8080/raw-materials/1
+
+### Update raw material
+PUT http://localhost:8080/raw-materials/1
+Content-Type: application/json
+
+{
+  "code": "MAT001",
+  "name": "Steel Alloy",
+  "stockQuantity": 450.0
+}
+
+### Delete raw material
+DELETE http://localhost:8080/raw-materials/1

@@ -1,0 +1,47 @@
+### List all compositions
+GET http://localhost:8080/product-compositions
+
+### Create a composition (Link Product 1 with RawMaterial 1)
+POST http://localhost:8080/product-compositions
+Content-Type: application/json
+
+{
+  "product": {
+    "id": 1
+  },
+  "rawMaterial": {
+    "id": 1
+  },
+  "quantityRequired": 10.5
+}
+
+### Create another composition (Link Product 1 with RawMaterial 2)
+POST http://localhost:8080/product-compositions
+Content-Type: application/json
+
+{
+  "product": {
+    "id": 1
+  },
+  "rawMaterial": {
+    "id": 2
+  },
+  "quantityRequired": 5.0
+}
+
+### List compositions for a specific product
+GET http://localhost:8080/product-compositions/product/1
+
+### Delete composition by ID
+DELETE http://localhost:8080/product-compositions/1
+
+### Update composition quantity
+PUT http://localhost:8080/product-compositions/1
+Content-Type: application/json
+
+{
+  "quantityRequired": 20.0
+}
+
+### Delete composition by association (Product ID, RawMaterial ID)
+DELETE http://localhost:8080/product-compositions/product/1/raw-material/2

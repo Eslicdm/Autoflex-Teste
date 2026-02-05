@@ -1,0 +1,28 @@
+### List all products
+GET http://localhost:8080/products
+
+### Create a product
+POST http://localhost:8080/products
+Content-Type: application/json
+
+{
+  "code": "PROD001",
+  "name": "Super Widget",
+  "value": 150.00
+}
+
+### Get product by ID
+GET http://localhost:8080/products/1
+
+### Update product
+PUT http://localhost:8080/products/1
+Content-Type: application/json
+
+{
+  "code": "PROD001",
+  "name": "Super Widget Updated",
+  "value": 199.99
+}
+
+### Delete product
+DELETE http://localhost:8080/products/1
