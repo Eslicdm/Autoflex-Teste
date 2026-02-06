@@ -1,9 +1,9 @@
 describe('Full user workflow', () => {
   // These variables will hold the IDs of the entities created during the test
   // so we can clean them up afterwards.
-  let rawMaterialId;
-  let highValueProductId;
-  let lowValueProductId;
+  let rawMaterialId: number;
+  let highValueProductId: number;
+  let lowValueProductId: number;
 
   // Generate a unique suffix to avoid collision with existing database data
   const uniqueId = Date.now();
@@ -32,7 +32,7 @@ describe('Full user workflow', () => {
     cy.log('Cleaning up test data...');
 
     // Helper to delete a product and its compositions to avoid FK constraint errors (500)
-    const deleteProductAndCompositions = (productId) => {
+    const deleteProductAndCompositions = (productId: number) => {
       if (productId) {
         // 1. Get compositions for the product
         cy.request({
@@ -42,7 +42,7 @@ describe('Full user workflow', () => {
         }).then((response) => {
           if (response.status === 200 && Array.isArray(response.body)) {
             // 2. Delete each composition
-            response.body.forEach((comp) => {
+            response.body.forEach((comp: any) => {
               cy.request({
                 method: 'DELETE',
                 url: `http://localhost:8080/product-compositions/${comp.id}`,
@@ -84,7 +84,7 @@ describe('Full user workflow', () => {
     cy.intercept('POST', '/raw-materials').as('createRawMaterial');
     cy.contains('button', 'Add').click();
     cy.wait('@createRawMaterial').then((interception) => {
-      rawMaterialId = interception.response.body.id;
+      rawMaterialId = interception.response?.body.id;
     });
 
     // Verify it was created
@@ -107,7 +107,7 @@ describe('Full user workflow', () => {
     cy.intercept('POST', '/product-compositions').as('createComposition');
     cy.contains('button', 'Save Product').click();
     cy.wait('@createProduct').then((interception) => {
-      highValueProductId = interception.response.body.id;
+      highValueProductId = interception.response?.body.id;
     });
 
     // Verify it was created
@@ -129,7 +129,7 @@ describe('Full user workflow', () => {
     cy.intercept('POST', '/product-compositions').as('createComposition2');
     cy.contains('button', 'Save Product').click();
     cy.wait('@createProduct2').then((interception) => {
-      lowValueProductId = interception.response.body.id;
+      lowValueProductId = interception.response?.body.id;
     });
 
     // Verify it was created
@@ -148,7 +148,7 @@ describe('Full user workflow', () => {
     // Assert that the high-value product's index is less than the low-value one.
     cy.get('@highValueIndex').then(highIndex => {
       cy.get('@lowValueIndex').then(lowIndex => {
-        expect(highIndex).to.be.lessThan(lowIndex, 'High-value product should be' +
+        expect(highIndex).to.be.lessThan(Number(lowIndex), 'High-value product should be' +
             ' ranked higher (have a lower index)');
       });
     });

@@ -3,13 +3,15 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchRawMaterials, addRawMaterial, removeRawMaterial, updateRawMaterial } from '../features/RawMaterialsSlice';
 import { fetchProducts } from '../features/ProductsSlice';
 import { Trash2, Plus, Box, Pencil } from 'lucide-react';
+import { RootState, AppDispatch } from '../store';
+import { RawMaterial } from '../services/ProductApiService';
 
-const RawMaterialsPage = () => {
-  const dispatch = useDispatch();
-  const { items } = useSelector((state) => state.rawMaterials);
-  const products = useSelector((state) => state.products.items);
+const RawMaterialsPage: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { items } = useSelector((state: RootState) => state.rawMaterials);
+  const products = useSelector((state: RootState) => state.products.items);
   const [formData, setFormData] = useState({ code: '', name: '', stockQuantity: '' });
-  const [editingItem, setEditingItem] = useState(null);
+  const [editingItem, setEditingItem] = useState<RawMaterial | null>(null);
 
   useEffect(() => {
     dispatch(fetchRawMaterials());
@@ -28,7 +30,7 @@ const RawMaterialsPage = () => {
     }
   }, [editingItem]);
 
-  const handleEditClick = (item) => {
+  const handleEditClick = (item: RawMaterial) => {
     setEditingItem(item);
   };
 
@@ -36,7 +38,7 @@ const RawMaterialsPage = () => {
     setEditingItem(null);
   };
 
-  const handleDeleteClick = (id) => {
+  const handleDeleteClick = (id: number) => {
     const isUsed = products.some(p => 
       p.composition && p.composition.some(c => c.rawMaterial?.id === id)
     );
@@ -51,7 +53,7 @@ const RawMaterialsPage = () => {
     }
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.code || !formData.name || !formData.stockQuantity) return;
     
@@ -61,7 +63,7 @@ const RawMaterialsPage = () => {
       stockQuantity: parseFloat(formData.stockQuantity)
     };
 
-    if (editingItem) {
+    if (editingItem && editingItem.id) {
       dispatch(updateRawMaterial({ id: editingItem.id, ...materialData }));
     } else {
       dispatch(addRawMaterial(materialData));
@@ -151,7 +153,7 @@ const RawMaterialsPage = () => {
                       <Pencil size={18} />
                     </button>
                     <button 
-                      onClick={() => handleDeleteClick(item.id)}
+                      onClick={() => handleDeleteClick(item.id!)}
                       className="text-red-500 hover:text-red-700"
                     >
                       <Trash2 size={18} />
@@ -162,7 +164,7 @@ const RawMaterialsPage = () => {
             ))}
             {items.length === 0 && (
               <tr>
-                <td colSpan="4" className="px-5 py-8 text-center text-gray-500">
+                <td colSpan={4} className="px-5 py-8 text-center text-gray-500">
                   No raw materials found. Add one above.
                 </td>
               </tr>

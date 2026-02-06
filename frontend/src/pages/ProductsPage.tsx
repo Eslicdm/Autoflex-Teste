@@ -3,16 +3,23 @@ import { useDispatch, useSelector } from 'react-redux';
 import { Plus, Trash2, Package, Pencil } from 'lucide-react';
 import { fetchRawMaterials } from '../features/RawMaterialsSlice';
 import { fetchProducts, addProduct, removeProduct, updateProduct } from '../features/ProductsSlice';
+import { RootState, AppDispatch } from '../store';
+import { Product } from '../services/ProductApiService';
 
-const ProductsPage = () => {
-  const dispatch = useDispatch();
-  const rawMaterials = useSelector((state) => state.rawMaterials.items);
-  const products = useSelector((state) => state.products.items);
+interface CompositionItem {
+  rawMaterialId: string | number;
+  quantity: number;
+}
+
+const ProductsPage: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const rawMaterials = useSelector((state: RootState) => state.rawMaterials.items);
+  const products = useSelector((state: RootState) => state.products.items);
   
-  const [view, setView] = useState('list');
+  const [view, setView] = useState<'list' | 'create'>('list');
   const [formData, setFormData] = useState({ code: '', name: '', value: '' });
-  const [editingId, setEditingId] = useState(null);
-  const [composition, setComposition] = useState([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [composition, setComposition] = useState<CompositionItem[]>([]);
 
   useEffect(() => {
     dispatch(fetchRawMaterials());
@@ -23,27 +30,29 @@ const ProductsPage = () => {
     setComposition([...composition, { rawMaterialId: '', quantity: 1 }]);
   };
 
-  const updateComposition = (index, field, value) => {
+  const updateComposition = 
+      (index: number, field: keyof CompositionItem, value: string | number) => {
     const newComposition = [...composition];
+    // @ts-ignore
     newComposition[index][field] = value;
     setComposition(newComposition);
   };
 
-  const removeCompositionRow = (index) => {
+  const removeCompositionRow = (index: number) => {
     setComposition(composition.filter((_, i) => i !== index));
   };
 
-  const handleEditClick = (product) => {
+  const handleEditClick = (product: Product) => {
     setFormData({
       code: product.code,
       name: product.name,
-      value: product.value
+      value: product.value.toString()
     });
     setComposition(product.composition ? product.composition.map(c => ({
-      rawMaterialId: c.rawMaterial.id,
+      rawMaterialId: c.rawMaterial.id!,
       quantity: c.quantityRequired
     })) : []);
-    setEditingId(product.id);
+    setEditingId(product.id!);
     setView('create');
   };
 
@@ -53,17 +62,17 @@ const ProductsPage = () => {
     setEditingId(null);
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.code || !formData.name || !formData.value) return;
 
-    const productData = {
+    const productData: Product = {
       code: formData.code,
       name: formData.name,
       value: parseFloat(formData.value),
       composition: composition.map(c => ({
-        rawMaterial: { id: parseInt(c.rawMaterialId, 10) },
-        quantityRequired: parseInt(c.quantity, 10)
+        rawMaterial: { id: parseInt(c.rawMaterialId.toString(), 10), code: '', name: '', stockQuantity: 0 }, // Mocking other fields
+        quantityRequired: parseInt(c.quantity.toString(), 10)
       }))
     };
 
@@ -77,7 +86,7 @@ const ProductsPage = () => {
     resetForm();
   };
 
-  const handleDeleteClick = (product) => {
+  const handleDeleteClick = (product: Product) => {
     if (product.composition && product.composition.length > 0) {
       alert('Cannot delete product because it has raw materials assigned. Please remove the composition first.');
       return;
@@ -249,7 +258,7 @@ const ProductsPage = () => {
                   </td>
                 </tr>
                 <tr className="bg-gray-50 border-b border-gray-200">
-                  <td colSpan="4" className="px-5 py-3">
+                  <td colSpan={4} className="px-5 py-3">
                     <div className="ml-4">
                       <h4 className="text-xs font-semibold
                       text-gray-500 uppercase mb-2">Composition</h4>
@@ -271,7 +280,7 @@ const ProductsPage = () => {
                               </tr>
                             ))
                           ) : (
-                            <tr><td colSpan="3" className="py-1 italic
+                            <tr><td colSpan={3} className="py-1 italic
                             text-gray-400">No composition defined</td></tr>
                           )}
                         </tbody>
@@ -283,7 +292,7 @@ const ProductsPage = () => {
               ))}
               {products.length === 0 && (
                 <tr>
-                  <td colSpan="4" className="px-5 py-8 text-center text-gray-500">
+                  <td colSpan={4} className="px-5 py-8 text-center text-gray-500">
                     No products found.
                   </td>
                 </tr>

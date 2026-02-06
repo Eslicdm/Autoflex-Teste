@@ -2,7 +2,7 @@ import React from 'react';
 import { NavLink } from 'react-router-dom';
 import { LayoutDashboard, Package, Box } from 'lucide-react';
 
-const Sidebar = () => {
+const Sidebar: React.FC = () => {
     const navItems = [
         { to: "/", icon: <LayoutDashboard size={20}/>, label: "Dashboard" },
         { to: "/products", icon: <Package size={20}/>, label: "Products" },
@@ -22,7 +22,8 @@ const Sidebar = () => {
                         to={item.to}
                         className={({ isActive }) =>
                             `flex items-center p-3 rounded transition-colors ${
-                                isActive ? 'bg-blue-600 text-white' : 'text-slate-400 hover:bg-slate-800 hover:text-white'
+                                isActive ? 'bg-blue-600 text-white' : 
+                                    'text-slate-400 hover:bg-slate-800 hover:text-white'
                             }`
                         }
                     >
@@ -31,7 +32,8 @@ const Sidebar = () => {
                     </NavLink>
                 ))}
             </nav>
-            <div className="text-xs text-slate-500 px-2 mt-auto pt-4 border-t border-slate-800">
+            <div className="text-xs text-slate-500
+            px-2 mt-auto pt-4 border-t border-slate-800">
                 v1.0.0 Internal System
             </div>
         </aside>

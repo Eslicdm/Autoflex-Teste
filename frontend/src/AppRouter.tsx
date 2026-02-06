@@ -5,7 +5,7 @@ import DashboardPage from './pages/DashboardPage';
 import ProductsPage from './pages/ProductsPage';
 import RawMaterialsPage from './pages/RawMaterialsPage';
 
-const AppRouter = () => {
+const AppRouter: React.FC = () => {
   return (
     <Router>
       <div className="flex min-h-screen bg-slate-100">

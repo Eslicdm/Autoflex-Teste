@@ -1,5 +1,17 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
-import { getProductionSuggestions } from '../services/ProductApiService';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
+import { getProductionSuggestions, ProductionSuggestion, DashboardData } from '../services/ProductApiService';
+
+interface ProductionState {
+    items: ProductionSuggestion[];
+    totalValue: number;
+    loading: boolean;
+}
+
+const initialState: ProductionState = {
+    items: [],
+    totalValue: 0,
+    loading: false
+};
 
 export const fetchProductionData = createAsyncThunk('production/fetch', async () => {
   const response = await getProductionSuggestions();
@@ -8,14 +20,15 @@ export const fetchProductionData = createAsyncThunk('production/fetch', async ()
 
 const productionSlice = createSlice({
   name: 'production',
-  initialState: { items: [], totalValue: 0, loading: false },
+  initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
       .addCase(fetchProductionData.pending, (state) => {
         state.loading = true;
       })
-      .addCase(fetchProductionData.fulfilled, (state, action) => {
+      .addCase(fetchProductionData.fulfilled,
+          (state, action: PayloadAction<ProductionSuggestion[] | DashboardData>) => {
         state.loading = false;
         if (Array.isArray(action.payload)) {
             state.items = action.payload;

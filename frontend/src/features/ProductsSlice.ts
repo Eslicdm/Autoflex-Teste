@@ -1,4 +1,4 @@
-import { createSlice, createAsyncThunk } from '@reduxjs/toolkit';
+import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import { 
   getProducts, 
   createProduct, 
@@ -7,8 +7,19 @@ import {
   createProductComposition,
   getProductCompositions,
   getProductCompositionsByProduct,
-  deleteProductComposition
+  deleteProductComposition,
+  Product,
 } from '../services/ProductApiService';
+
+interface ProductsState {
+    items: Product[];
+    loading: boolean;
+}
+
+const initialState: ProductsState = {
+    items: [],
+    loading: false
+};
 
 export const fetchProducts = createAsyncThunk('products/fetch', async () => {
   const [productsRes, compositionsRes] = await Promise.all([
@@ -23,7 +34,7 @@ export const fetchProducts = createAsyncThunk('products/fetch', async () => {
   }));
 });
 
-export const addProduct = createAsyncThunk('products/add', async (product) => {
+export const addProduct = createAsyncThunk('products/add', async (product: Product) => {
   // Separate composition from the main product data
   const { composition, ...productData } = product;
   
@@ -33,8 +44,8 @@ export const addProduct = createAsyncThunk('products/add', async (product) => {
   if (composition && composition.length > 0) {
     await Promise.all(composition.map(comp => 
       createProductComposition({
-        product: { id: createdProduct.id },
-        rawMaterial: { id: comp.rawMaterial.id },
+        product: { id: createdProduct.id! },
+        rawMaterial: { id: comp.rawMaterial.id! },
         quantityRequired: comp.quantityRequired
       })
     ));
@@ -45,21 +56,21 @@ export const addProduct = createAsyncThunk('products/add', async (product) => {
 });
 
 export const updateProduct =
-    createAsyncThunk('products/update', async ({ id, ...product }) => {
+    createAsyncThunk('products/update', async ({ id, ...product }: Product) => {
   const { composition, ...productData } = product;
 
-  const response = await updateProductApi(id, productData);
+  const response = await updateProductApi(id!, productData);
   const updatedProduct = response.data;
 
   // Delete all existing and re-create (the simplest strategy for full sync)
-  const existingCompsRes = await getProductCompositionsByProduct(id);
-  await Promise.all(existingCompsRes.data.map(c => deleteProductComposition(c.id)));
+  const existingCompsRes = await getProductCompositionsByProduct(id!);
+  await Promise.all(existingCompsRes.data.map(c => deleteProductComposition(c.id!)));
 
   if (composition && composition.length > 0) {
     await Promise.all(composition.map(comp => 
       createProductComposition({
-        product: { id: id },
-        rawMaterial: { id: comp.rawMaterial.id },
+        product: { id: id! },
+        rawMaterial: { id: comp.rawMaterial.id! },
         quantityRequired: comp.quantityRequired
       })
     ));
@@ -68,30 +79,30 @@ export const updateProduct =
   return { ...updatedProduct, composition };
 });
 
-export const removeProduct = createAsyncThunk('products/remove', async (id) => {
+export const removeProduct = createAsyncThunk('products/remove', async (id: number | string) => {
   await deleteProduct(id);
   return id;
 });
 
 const productsSlice = createSlice({
   name: 'products',
-  initialState: { items: [], loading: false },
+  initialState,
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(fetchProducts.fulfilled, (state, action) => {
+      .addCase(fetchProducts.fulfilled, (state, action: PayloadAction<Product[]>) => {
         state.items = action.payload;
       })
-      .addCase(addProduct.fulfilled, (state, action) => {
+      .addCase(addProduct.fulfilled, (state, action: PayloadAction<Product>) => {
         state.items.push(action.payload);
       })
-      .addCase(updateProduct.fulfilled, (state, action) => {
+      .addCase(updateProduct.fulfilled, (state, action: PayloadAction<Product>) => {
         const index = state.items.findIndex(item => item.id === action.payload.id);
         if (index !== -1) {
           state.items[index] = action.payload;
         }
       })
-      .addCase(removeProduct.fulfilled, (state, action) => {
+      .addCase(removeProduct.fulfilled, (state, action: PayloadAction<number | string>) => {
         state.items = state.items.filter(item => item.id !== action.payload
             && item.code !== action.payload);
       });

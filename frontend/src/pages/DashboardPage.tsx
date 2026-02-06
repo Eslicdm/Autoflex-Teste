@@ -2,10 +2,11 @@ import React, { useEffect } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { fetchProductionData } from '../features/ProductionSlice';
 import { LayoutDashboard, AlertCircle } from 'lucide-react';
+import { RootState, AppDispatch } from '../store';
 
-const DashboardPage = () => {
-  const dispatch = useDispatch();
-  const { items, totalValue, loading } = useSelector((state) => state.production);
+const DashboardPage: React.FC = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { items, totalValue, loading } = useSelector((state: RootState) => state.production);
 
   useEffect(() => {
     dispatch(fetchProductionData());
@@ -68,7 +69,7 @@ const DashboardPage = () => {
               ))
             ) : (
               <tr>
-                <td colSpan="5" className="px-5 py-10 text-center text-gray-500">
+                <td colSpan={5} className="px-5 py-10 text-center text-gray-500">
                   <AlertCircle className="mx-auto mb-2 text-gray-400" size={48} />
                   <p>No production suggestions available. Check your products and raw materials stock.</p>
                 </td>
